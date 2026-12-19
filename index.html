@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nozik Taom — sog'lom ovqatlanish chatboti</title>
+<meta name="description" content="Sog'lom ovqatlanish bo'yicha axborot beruvchi sun'iy intellekt chatboti: vitaminlar, nonushta, suv me'yori, sog'lom vazn va o'zbek taomlari haqida maslahatlar.">
+<meta name="claude:search" content="Sog'lom ovqatlanish bo'yicha axborot beruvchi chatbot. Foydalanuvchi vitaminlar, nonushta, suv ichish, sog'lom vazn, shakar, temir va o'zbek taomlari haqida so'raydi, bot o'zbek tilida yumshoq maslahat beradi. Pushti-shaftoli rangli nozik sahifada sog'lom tarelka sxemasi, suv me'yori va tana vazni indeksi kalkulyatori hamda viktorina bor.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500;1,9..144,700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Mavzu: sog'lom ovqatlanish, "qizlarcha" nozik uslub. Kunduzi telefonda ko'riladi, shuning uchun och, iliq krem fon.
+   Ranglar mevalardan: qulupnay (asosiy urg'u), shaftoli, yalpiz-salat, asal. Sarlavha shrifti Fraunces (yumshoq, kursiv). */
+:root{color-scheme:light;--bg:#fff7f1;--paper:#fffdfb;--blush:#fde4e8;--peach:#ffe6d3;--mint:#e2f1e5;--line:#f1d9d6;
+--ink:#3d2730;--mute:#7a5f68;--rose:#c63f62;--rose2:#e86d8c;--sage:#5f9a72;--honey:#e9a640;--coral:#f08a6a;--me:#c63f62}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;pointer-events:none}
+body::before{width:620px;height:620px;right:-180px;top:-220px;background:#fde0e6}
+body::after{width:520px;height:520px;left:-220px;bottom:-200px;background:#e4f2e7}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--rose2);outline-offset:2px}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:700;line-height:1.08;margin:0;letter-spacing:-.01em}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(3vw,16px)}
+header{display:flex;align-items:center;gap:16px;padding:28px 0 20px}
+.logo{flex:none;width:64px;height:64px}
+h1{font-size:clamp(34px,5vw,54px)}
+h1 em{color:var(--rose);font-style:italic;font-weight:500}
+header p{margin:6px 0 0;color:var(--mute);max-width:62ch}
+.help{margin-left:auto;flex:none;border:1.5px solid var(--rose);background:var(--paper);color:var(--rose);border-radius:999px;padding:0 20px;min-height:46px;font-weight:800}
+.help:hover{background:var(--rose);color:#fff}
+main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(330px,1fr);gap:24px;align-items:start;padding-bottom:30px}
+/* chat */
+.chat{background:var(--paper);border:1px solid var(--line);border-radius:28px;display:flex;flex-direction:column;height:min(80vh,800px);min-height:560px;overflow:hidden;box-shadow:0 18px 50px -18px rgb(198 63 98/.28)}
+.top{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);background:var(--blush)}
+.top svg{flex:none}
+.top b{display:block;font:700 19px/1.2 Fraunces,serif}.top small{color:var(--mute);font-weight:600}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--sage);margin-right:6px}
+.dot.off{background:var(--honey)}
+.log{flex:1;overflow-y:auto;padding:20px 18px;display:flex;flex-direction:column;gap:12px;
+background-image:radial-gradient(circle at 1px 1px,#f6e3df 1px,transparent 0);background-size:22px 22px}
+.m{max-width:86%;padding:12px 16px;border-radius:22px;animation:in .35s cubic-bezier(.16,1,.3,1);overflow-wrap:anywhere}
+.m p{margin:0 0 6px}.m p:last-child{margin:0}.m ul,.m ol{margin:4px 0 6px;padding-left:22px}.m li{margin:2px 0}
+.b{background:#fff;border:1px solid var(--line);border-top-left-radius:8px;align-self:flex-start;box-shadow:0 4px 14px -8px rgb(61 39 48/.18)}
+.b b{color:var(--rose)}
+.u{background:var(--me);color:#fff;border-top-right-radius:8px;align-self:flex-end;white-space:pre-line}
+.m h3{font-size:20px;color:var(--rose);margin-bottom:6px;font-style:italic}
+.tip{margin-top:10px;padding:9px 12px;background:var(--mint);border-radius:14px;color:#2f5a3c}
+.tip b{color:#2f5a3c!important}
+.thinking{color:var(--mute);font-style:italic}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.quick{display:flex;gap:8px;padding:10px 16px 0;overflow-x:auto;scrollbar-width:none}.quick::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1.5px solid #f2b8c6;background:#fff;border-radius:999px;padding:8px 15px;min-height:42px;font-size:14px;font-weight:700;color:var(--rose)}
+.chip:hover{background:var(--rose);border-color:var(--rose);color:#fff}
+form{display:flex;gap:8px;padding:12px 16px 14px}
+input,select{font-size:16px;padding:12px 16px;border-radius:16px;border:1.5px solid var(--line);background:#fff}
+#q{flex:1;border-radius:999px;padding:12px 20px}
+.send{background:var(--rose);color:#fff;border:0;border-radius:999px;padding:0 24px;min-height:48px;font-weight:800}
+.send:hover{background:#a92f50}.send:disabled{opacity:.5}
+.mode{font-size:13px;color:var(--mute);text-align:center;padding:0 16px 12px;margin:0}
+/* side */
+aside{display:grid;gap:18px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:26px;padding:20px}
+.card h2{font-size:24px;margin-bottom:4px}
+.card h2 em{font-weight:500;color:var(--rose)}
+.card>p{margin:0 0 12px;color:var(--mute);font-size:14px}
+/* tarelka */
+.plate{display:grid;grid-template-columns:170px minmax(0,1fr);gap:16px;align-items:center}
+.plate svg{width:170px;height:170px;overflow:visible}
+.seg{fill:none;stroke-width:30;cursor:pointer;transition:stroke-width .25s;stroke-dashoffset:var(--o);animation:draw 1.2s cubic-bezier(.16,1,.3,1) both;animation-delay:var(--d)}
+.seg:hover,.seg:focus{stroke-width:36;outline:none}
+@keyframes draw{from{stroke-dasharray:0 100}}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.legend button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;padding:6px 8px;border-radius:12px;min-height:44px}
+.legend button:hover{background:var(--blush)}
+.legend i{flex:none;width:14px;height:14px;border-radius:50%}
+.legend b{display:block;font-size:15px;line-height:1.2}.legend span{font-size:13px;color:var(--mute)}
+/* vositalar */
+.tabs{display:flex;gap:6px;margin-bottom:14px;background:var(--blush);padding:5px;border-radius:16px}
+.tab{flex:1;border:0;background:transparent;border-radius:12px;min-height:42px;font-weight:800;font-size:14px;color:var(--mute)}
+.tab[aria-selected=true]{background:#fff;color:var(--rose);box-shadow:0 3px 10px -5px rgb(198 63 98/.4)}
+.pane[hidden]{display:none}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row label{font-size:13px;font-weight:700;color:var(--mute);display:grid;gap:4px}
+.row input,.row select{width:100%}
+.res{margin-top:14px;font-size:15px}
+.big{font:700 30px/1.1 Fraunces,serif;color:var(--rose)}
+.glasses{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 4px}
+.glasses svg{width:22px;height:28px}
+.scale{position:relative;height:12px;border-radius:99px;margin:14px 0 6px;background:linear-gradient(90deg,#f3c46b 0 22%,#8cc79c 22% 58%,#f3b28e 58% 78%,#ee8c8c 78%)}
+.scale i{position:absolute;top:-5px;width:6px;height:22px;border-radius:4px;background:var(--ink);transform:translateX(-50%);transition:left .4s cubic-bezier(.16,1,.3,1)}
+.small{font-size:13px;color:var(--mute);margin:8px 0 0}
+.btn{margin-top:12px;width:100%;background:transparent;border:1.5px solid var(--rose);color:var(--rose);border-radius:14px;min-height:46px;font-weight:800}
+.btn:hover{background:var(--rose);color:#fff}
+/* mavzular */
+.topics-sec{padding:10px 0 34px}
+.topics-sec h2{font-size:clamp(26px,3.2vw,36px);margin-bottom:6px}
+.topics-sec h2 em{color:var(--rose);font-weight:500}
+.topics-sec>.wrap>p{margin:0 0 18px;color:var(--mute)}
+.topics{display:flex;flex-wrap:wrap;gap:10px}
+.tp{display:flex;align-items:center;gap:10px;background:var(--paper);border:1.5px solid var(--line);border-radius:999px;padding:8px 18px 8px 8px;min-height:54px;font-weight:800;font-size:15px;transition:border-color .2s,transform .25s cubic-bezier(.16,1,.3,1),background .2s}
+.tp:hover{border-color:var(--rose2);background:#fff;transform:translateY(-2px)}
+.tp span{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--blush)}
+.tp svg{width:26px;height:26px}
+/* odatlar */
+.band{background:var(--blush);padding:34px 0 40px;border-top:1px solid var(--line)}
+.band h2{font-size:clamp(26px,3.2vw,36px);margin-bottom:18px}
+.band h2 em{color:var(--rose);font-weight:500}
+.habits{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:22px 28px;list-style:none;margin:0;padding:0}
+.habits li{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start}
+.habits svg{width:44px;height:44px}
+.habits b{display:block;font:700 19px/1.2 Fraunces,serif;margin-bottom:3px}
+.habits span{color:#6b4b55;font-size:14px}
+footer{color:var(--mute);font-size:13px;padding:18px 0 30px}
+/* qo'llanma */
+.tour{position:fixed;inset:0;z-index:50}.tour[hidden]{display:none}
+.spot{position:fixed;border-radius:24px;box-shadow:0 0 0 9999px rgb(61 39 48/.62),0 0 0 3px var(--rose2);transition:all .35s cubic-bezier(.16,1,.3,1);pointer-events:none}
+.tcard{position:fixed;width:min(360px,calc(100vw - 24px));background:var(--paper);border-radius:22px;padding:18px;box-shadow:0 24px 60px -10px rgb(61 39 48/.5)}
+.tcard small{color:var(--rose);font-weight:800}
+.tcard h3{font-size:22px;margin:4px 0 6px}
+.tcard p{margin:0 0 14px;color:var(--mute)}
+.tnav{display:flex;gap:8px;align-items:center}
+.tnav button{min-height:44px;border-radius:14px;padding:0 14px;font-weight:800;border:1.5px solid var(--line);background:#fff}
+.tnav .nx{margin-left:auto;background:var(--rose);color:#fff;border-color:var(--rose)}
+.dots{display:flex;gap:5px;margin-bottom:10px}.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--rose)}
+@media(max-width:960px){main{grid-template-columns:minmax(0,1fr)}.chat{height:76vh}}
+@media(max-width:600px){header{align-items:flex-start;flex-wrap:wrap}.logo{width:50px;height:50px}.help{margin-left:0}.send{padding:0 16px}.m{max-width:94%}
+.plate{grid-template-columns:1fr;justify-items:center}.legend{width:100%}}
+@media(prefers-reduced-motion:reduce){.m,.seg{animation:none}.tp,.scale i,.spot{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 18c13-6 26 2 24 16-2 14-13 25-24 26C21 59 10 48 8 34 6 20 19 12 32 18z" fill="#e8546f"/><path d="M32 18c-4-5-11-6-15-3 4 1 7 4 9 7M32 18c4-5 11-6 15-3-4 1-7 4-9 7M32 19c0-6 2-11 6-14" fill="none" stroke="#5f9a72" stroke-width="3.4" stroke-linecap="round"/><g fill="#ffd9de"><ellipse cx="22" cy="31" rx="1.6" ry="2.2"/><ellipse cx="32" cy="29" rx="1.6" ry="2.2"/><ellipse cx="42" cy="31" rx="1.6" ry="2.2"/><ellipse cx="26" cy="41" rx="1.6" ry="2.2"/><ellipse cx="38" cy="41" rx="1.6" ry="2.2"/><ellipse cx="32" cy="50" rx="1.6" ry="2.2"/></g></svg>
+  <div><h1>Nozik <em>Taom</em></h1><p>Sog'lom ovqatlanish bo'yicha mehribon maslahatchingiz. Vitaminlar, nonushta, suv, sog'lom vazn yoki sevimli o'zbek taomlari haqida istalgan savolni bering.</p></div>
+  <button class="help" id="helpb" type="button">Qanday foydalanish?</button>
+</header>
+<main>
+  <section class="chat" aria-label="Chatbot">
+    <div class="top">
+      <svg width="42" height="42" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#fff"/><path d="M20 38c3-10 10-16 22-17-1 12-8 19-18 20" fill="#8cc79c"/><path d="M22 42c5-6 10-10 16-13" fill="none" stroke="#5f9a72" stroke-width="2.6" stroke-linecap="round"/><circle cx="40" cy="42" r="7" fill="#e8546f"/><path d="M40 35c0-3 1-5 3-6" fill="none" stroke="#5f9a72" stroke-width="2.2" stroke-linecap="round"/></svg>
+      <div><b>Nozik Taom maslahatchi</b><small><span class="dot off" id="dot"></span><span id="st">Ulanmoqda…</span></small></div>
+    </div>
+    <div class="log" id="log" aria-live="polite"></div>
+    <div class="quick" id="quick"></div>
+    <form id="f"><input id="q" autocomplete="off" maxlength="500" placeholder="Masalan: Sog'lom nonushta uchun nima yesam bo'ladi?" aria-label="Savolingiz"><button class="send" id="sb">Yuborish</button></form>
+    <p class="mode" id="mode"></p>
+  </section>
+
+  <aside>
+    <div class="card" id="plate">
+      <h2>Sog'lom <em>tarelka</em></h2>
+      <p>Har bir ovqatda tarelkangiz shunday bo'lsin. Qismni bosing, batafsil aytib beraman.</p>
+      <div class="plate">
+        <svg viewBox="0 0 200 200" id="psvg" role="img" aria-label="Sog'lom tarelka sxemasi"></svg>
+        <ul class="legend" id="legend"></ul>
+      </div>
+    </div>
+    <div class="card" id="tools">
+      <h2>O'zingizni <em>hisoblang</em></h2>
+      <p>Hisob faqat qurilmangizda bajariladi, hech qayerga yuborilmaydi.</p>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" aria-selected="true" aria-controls="p1" id="t1" type="button">Suv me'yori</button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="p2" id="t2" type="button">Tana vazni indeksi</button>
+      </div>
+      <div class="pane" id="p1" role="tabpanel">
+        <div class="row">
+          <label>Vazningiz (kg)<input id="wkg" type="number" inputmode="decimal" min="25" max="200" placeholder="55"></label>
+          <label>Kuningiz qanday?<select id="wact"><option value="0">Asosan o'tiraman</option><option value="400">Ko'p yuraman</option><option value="700">Sport bilan shug'ullanaman</option></select></label>
+        </div>
+        <div class="res" id="wres"><span class="small">Vazningizni yozing, kunlik suv me'yorini stakanlarda ko'rsataman.</span></div>
+      </div>
+      <div class="pane" id="p2" role="tabpanel" hidden>
+        <div class="row">
+          <label>Bo'yingiz (sm)<input id="bh" type="number" inputmode="decimal" min="100" max="230" placeholder="162"></label>
+          <label>Vazningiz (kg)<input id="bw" type="number" inputmode="decimal" min="25" max="250" placeholder="55"></label>
+        </div>
+        <div class="res" id="bres"><span class="small">Bo'y va vaznni yozing. Natija 18 yoshdan kattalar uchun taxminiy ko'rsatkich.</span></div>
+        <button class="btn" id="bbtn" type="button" hidden>Maslahatchidan so'rash</button>
+      </div>
+    </div>
+  </aside>
+</main>
+</div>
+
+<section class="topics-sec">
+  <div class="wrap">
+    <h2>Nimani <em>bilmoqchisiz?</em></h2>
+    <p>Mavzuni bosing, maslahatchi oddiy tilda tushuntirib beradi.</p>
+    <div class="topics" id="topics"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Har kuni o'zingizga <em>g'amxo'rlik</em></h2>
+    <ul class="habits" id="habits"></ul>
+  </div>
+</section>
+<footer class="wrap">Nozik Taom — sog'lom ovqatlanish bo'yicha axborot beruvchi chatbot. Muallif: Vafoqulova Shahnozabonu. Maslahatlar umumiy ma'lumot uchun; kasallik, homiladorlik yoki parhez masalasida shifokor bilan maslahatlashing.</footer>
+
+<div class="tour" id="tour" hidden role="dialog" aria-modal="true" aria-labelledby="tt">
+  <div class="spot" id="spot"></div>
+  <div class="tcard" id="tcard"><div class="dots" id="tdots"></div><small id="tn"></small><h3 id="tt"></h3><p id="tx"></p>
+    <div class="tnav"><button type="button" id="tskip">Yopish</button><button type="button" id="tprev">Orqaga</button><button type="button" class="nx" id="tnext">Keyingi</button></div></div>
+</div>
+
+<script>
+{
+/* ============ 1. Ikonkalar (bitta uslub: yumshoq to'q rangli shakllar, 32x32) ============ */
+const ICON={
+plate:'<circle cx="16" cy="16" r="13" fill="#fff" stroke="#e8546f" stroke-width="2"/><path d="M16 16V5a11 11 0 0 1 11 11z" fill="#8cc79c"/><path d="M16 16h11a11 11 0 0 1-11 11z" fill="#f3b28e"/><path d="M16 16v11A11 11 0 0 1 5 16z" fill="#f3c46b"/>',
+egg:'<ellipse cx="16" cy="17" rx="12" ry="10" fill="#fff" stroke="#f3c46b" stroke-width="2"/><circle cx="16" cy="17" r="5" fill="#f3c46b"/>',
+drop:'<path d="M16 3c5 7 9 11 9 16a9 9 0 0 1-18 0c0-5 4-9 9-16z" fill="#8fc6e0"/><path d="M12 20a4 4 0 0 0 4 4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>',
+orange:'<circle cx="16" cy="17" r="11" fill="#f3a35a"/><circle cx="16" cy="17" r="7.5" fill="#ffd29a"/><path d="M16 10v14M9 17h14M11 12l10 10M21 12 11 22" stroke="#f3a35a" stroke-width="1.4"/><path d="M16 6c1-3 4-4 6-3-1 3-3 4-6 3z" fill="#5f9a72"/>',
+iron:'<path d="M6 17c0-6 5-10 10-10s10 4 10 10-5 10-10 10S6 23 6 17z" fill="#8cc79c"/><path d="M16 8c-3 6-3 13 0 19M16 14l-5-3M16 20l5-3" fill="none" stroke="#3f7a52" stroke-width="1.8" stroke-linecap="round"/>',
+candy:'<circle cx="16" cy="16" r="7" fill="#e86d8c"/><path d="M9 16 3 11v10zM23 16l6-5v10z" fill="#f5a9bb"/><path d="M13 13c2 1 4 3 5 6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>',
+heart:'<path d="M16 27C8 21 4 17 4 11.5A6 6 0 0 1 16 9a6 6 0 0 1 12 2.5C28 17 24 21 16 27z" fill="#e8546f"/>',
+run:'<rect x="3" y="13" width="5" height="6" rx="1.5" fill="#e8546f"/><rect x="24" y="13" width="5" height="6" rx="1.5" fill="#e8546f"/><rect x="7" y="10" width="3" height="12" rx="1.5" fill="#c63f62"/><rect x="22" y="10" width="3" height="12" rx="1.5" fill="#c63f62"/><rect x="10" y="15" width="12" height="2.4" rx="1.2" fill="#7a5f68"/>',
+nut:'<ellipse cx="16" cy="17" rx="10" ry="11" fill="#d39a64"/><path d="M16 7v21M10 12c3 3 3 9 0 12M22 12c-3 3-3 9 0 12" fill="none" stroke="#a46c3c" stroke-width="1.6" stroke-linecap="round"/>',
+pot:'<path d="M5 14h22v6a8 8 0 0 1-8 8h-6a8 8 0 0 1-8-8z" fill="#f3b28e"/><rect x="3" y="12" width="26" height="4" rx="2" fill="#e8546f"/><path d="M12 9c0-2 2-2 2-4M18 9c0-2 2-2 2-4" fill="none" stroke="#c9a2ab" stroke-width="1.8" stroke-linecap="round"/>',
+moon:'<path d="M20 4a12 12 0 1 0 8 19A10 10 0 0 1 20 4z" fill="#b9a3d9"/>',
+leaf:'<path d="M6 26C6 13 14 5 27 5c0 13-8 21-21 21z" fill="#8cc79c"/><path d="M6 26 20 12" stroke="#3f7a52" stroke-width="2" stroke-linecap="round"/>'};
+
+/* ============ 2. Bilimlar bazasi (sun'iy intellekt ulanmasa ham javob beradi) ============ */
+const T=[
+{n:"Sog'lom tarelka",i:"plate",q:"Sog'lom tarelka qanday bo'ladi?",k:["tarelka","likopcha","porsiya","to'g'ri ovqat","togri ovqat","muvozanat"],
+a:"**Sog'lom tarelka** — har bir ovqatni oson muvozanatlash usuli.\n- Tarelkaning **yarmi** — sabzavot va mevalar (ko'proq sabzavot).\n- **Chorak qismi** — oqsil: tovuq, baliq, tuxum, no'xat, mosh, loviya.\n- **Chorak qismi** — to'liq don: grechka, jigarrang guruch, javdar non, suli.\n- Yoniga **suv** yoki shakarsiz choy, ozgina o'simlik yog'i.",
+t:"Kuniga kamida 5 hovuch (400 g) sabzavot va meva yeyish tavsiya etiladi."},
+{n:"Nonushta",i:"egg",q:"Sog'lom nonushta uchun nima yesam bo'ladi?",k:["nonushta","ertalab","ertalabki","zavtrak"],
+a:"**Nonushta** kunni kuch va yaxshi kayfiyat bilan boshlashga yordam beradi.\n- **Suli bo'tqasi** mevalar va bir hovuch yong'oq bilan.\n- **Tuxum** (qaynatilgan yoki omlet) + sabzavot + javdar non.\n- **Qatiq yoki tvorog** + asal + olma.\n- Shirin bulochka va gazli ichimlik o'rniga — meva va choy.",
+t:"Nonushtada oqsil bo'lsa (tuxum, tvorog), tushlikkacha to'q yurasiz."},
+{n:"Suv ichish",i:"drop",q:"Kuniga qancha suv ichishim kerak?",k:["suv","ichish","ichimlik","chanqo","suyuqlik"],
+a:"Tanamizning katta qismi suvdan iborat, shuning uchun **suv** juda muhim.\n- Taxminan har kilogramm vaznga **30 ml**: 55 kg bo'lsangiz, kuniga 1,6–1,7 litr.\n- Issiq kunda va sportdan keyin ko'proq iching.\n- Ertalab uyg'onganda bir stakan suv iching.\n- Gazli va shirin ichimliklar suv o'rnini bosmaydi.",
+t:"Sahifadagi \"Suv me'yori\" kalkulyatorida o'zingiznikini hisoblang."},
+{n:"Vitaminlar",i:"orange",q:"Qaysi vitaminlar muhim va ularni qayerdan olsam bo'ladi?",k:["vitamin","mineral","c vitamin","d vitamin","immunitet","soch","teri","tirnoq"],
+a:"Vitaminlarni eng yaxshisi **ovqatdan** olish.\n- **C vitamini** — limon, apelsin, qalampir, karam, na'matak: immunitet uchun.\n- **A vitamini** — sabzi, qovoq, o'rik: ko'z va teri uchun.\n- **D vitamini** — quyosh nuri, baliq, tuxum sarig'i.\n- **B guruhi** — to'liq don, dukkaklilar, yong'oq: kuch va asab uchun.\n- **Kalsiy** — qatiq, sut, pishloq: suyak va tish uchun.",
+t:"Vitamin dorilarini shifokor maslahatisiz ko'p ichmang."},
+{n:"Temir va kamqonlik",i:"iron",q:"Kamqonlikning oldini olish uchun nima yeyish kerak?",k:["temir","kamqon","anemiya","gemoglobin","holsiz","charchoq","bosh aylan"],
+a:"**Temir** qonda kislorod tashiydi, qizlarga u ayniqsa kerak.\n- Temirga boy: **mol go'shti, jigar, tuxum, mosh, no'xat, loviya, ismaloq, grechka**.\n- C vitamini bilan birga yeng (masalan, salatga limon) — temir yaxshi so'riladi.\n- Ovqat bilan birga choy va kofe ichmang, 1 soat keyin iching.\n- Doimiy holsizlik, bosh aylanishi bo'lsa — shifokorga qon tahlili uchun boring.",
+t:"Kamqonlikni faqat qon tahlili aniqlaydi, o'zingiz dori boshlamang."},
+{n:"Shakar va shirinliklar",i:"candy",q:"Shirinlikni qanday kamaytirsam bo'ladi?",k:["shakar","shirin","shirinlik","tort","konfet","shokolad","gazli","qand"],
+a:"Shirinlikni butunlay taqiqlash shart emas, **me'yor** muhim.\n- JSST tavsiyasi: qo'shilgan shakar kuniga **25 g** (6 choy qoshiq) atrofida bo'lsa yaxshi.\n- Gazli ichimlik o'rniga — limonli suv yoki kompot (shakarsiz).\n- Shirin xohlasangiz: **mevalar, quritilgan o'rik, xurmo**, ozgina qora shokolad.\n- Choyga shakarni asta-sekin kamaytiring, ta'm tez o'rganadi.",
+t:"Bitta 0,5 litrli gazli ichimlikda 10–13 qoshiqqacha shakar bo'ladi."},
+{n:"Sog'lom vazn",i:"heart",q:"Sog'lom vaznni qanday saqlayman?",k:["vazn","ozish","ozmoq","semir","kilogramm","parhez","dieta","kaloriya"],
+a:"**Sog'lom vazn** — och qolish emas, to'g'ri odatlar.\n- Kuniga 3 mahal muntazam ovqatlaning, nonushtani tashlamang.\n- Tarelkaning yarmini sabzavot qiling, porsiyani kichikroq tarelkada oling.\n- Sekin, shoshilmasdan yeng — to'qlik signali 20 daqiqada keladi.\n- Har kuni 30 daqiqa harakat va 7–9 soat uyqu.\n- **Tez ozdiradigan** qattiq parhez va dorilardan saqlaning.",
+t:"Har bir tana boshqacha. Maqsad tashqi ko'rinish emas, sog'liq va kuch."},
+{n:"Sport va ovqat",i:"run",q:"Sportdan oldin va keyin nima yeyish kerak?",k:["sport","mashq","fitnes","zal","yugur","trenirovka"],
+a:"Harakat va to'g'ri ovqat — eng yaxshi juftlik.\n- **Mashqdan 1–2 soat oldin**: banan, suli, javdar non bilan pishloq.\n- **Mashqdan keyin**: oqsil + uglevod — tovuq va grechka, tuxum va non, qatiq va meva.\n- Mashq paytida oz-ozdan **suv** iching.\n- Och qorinda qattiq mashq qilmang — boshingiz aylanishi mumkin.",
+t:"Raqs, tez yurish yoki velosiped ham ajoyib sport."},
+{n:"Yengil tamaddilar",i:"nut",q:"Ovqatlar orasida qanday sog'lom tamaddi qilsa bo'ladi?",k:["tamaddi","perekus","snek","chips","yengil","orasida"],
+a:"Ovqatlar orasida ochiqsangiz, **chips va pechene** o'rniga:\n- Bir hovuch **yong'oq yoki bodom** (20–30 g).\n- **Meva**: olma, nok, banan, mandarin.\n- **Qatiq** yoki ayron.\n- Sabzi, bodring bo'laklari.\n- Quritilgan meva — oz miqdorda.",
+t:"Sumkangizda doim bitta meva yoki bir hovuch yong'oq bo'lsin."},
+{n:"O'zbek taomlari",i:"pot",q:"Palov va o'zbek taomlarini qanday sog'lomroq tayyorlasa bo'ladi?",k:["palov","osh","somsa","manti","lag'mon","lagmon","sho'rva","shorva","mastava","milliy","o'zbek taom","non"],
+a:"O'zbek taomlari mazali, ularni **sog'lomroq** qilish oson.\n- **Palov**: yog'ni kamroq soling, sabzini ko'paytiring, yoniga achchiq-chuchuk salat oling.\n- **Sho'rva, mastava, moshxo'rda** — sabzavot va dukkaklilarga boy, juda foydali.\n- Somsa va qovurilgan taomlarni haftada 1–2 marta bilan cheklang, tandir va bug'da pishganini tanlang.\n- Non: oq non o'rniga **javdar yoki kepakli** non.",
+t:"Ovqatdan keyin ko'k choy — ajoyib o'zbekona odat (shakarsiz)."},
+{n:"Kechki ovqat va uyqu",i:"moon",q:"Kechki ovqatni qachon va qanday qilish kerak?",k:["kechki","kechqurun","kech","uyqu","tun","yotish"],
+a:"Kechki ovqat **yengil** bo'lsa, uyqu ham shirin bo'ladi.\n- Yotishdan **2–3 soat oldin** ovqatlaning.\n- Yengil variantlar: baliq yoki tovuq + sabzavot, sho'rva, tvorog.\n- Kechqurun kofe, kuchli choy va ko'p shirinlikdan saqlaning.\n- Tunda ochiqsangiz: bir stakan qatiq yoki iliq sut.",
+t:"Yaxshi uyqu ishtahani ham me'yorida ushlab turadi."},
+{n:"Teri va soch uchun",i:"leaf",q:"Chiroyli teri va soch uchun qanday ovqatlanish kerak?",k:["teri","soch","yuz","husn","go'zal","tirnoq","akne","toshma"],
+a:"Go'zallik ichdan boshlanadi.\n- **Suv** — teri namligi uchun eng oddiy yordamchi.\n- **Yong'oq, avokado, baliq** — foydali yog'lar teri va sochni yumshoq qiladi.\n- **Tuxum, dukkaklilar** — soch uchun oqsil.\n- **Sabzi, qovoq, rangli mevalar** — antioksidantlar va A vitamini.\n- Shirinlik va fastfudni kamaytirsangiz, teri tozaroq bo'ladi.",
+t:"Toshmalar ko'p bo'lsa, dermatologga murojaat qiling."}];
+
+const PLATE=[["Sabzavotlar",35,"#8cc79c","Tarelkaning eng katta qismi","Sog'lom tarelkada sabzavotlar qancha bo'lishi kerak va qaysilari foydali?"],
+["Mevalar",15,"#e8546f","Rang-barang, shirin vitaminlar","Kuniga qancha meva yeyish kerak va qaysi mevalar foydali?"],
+["Oqsil",25,"#f3b28e","Go'sht, baliq, tuxum, dukkaklilar","Oqsil nima va uni qaysi mahsulotlardan olsam bo'ladi?"],
+["To'liq don",25,"#f3c46b","Grechka, suli, javdar non","To'liq don nima va u oq nondan nimasi bilan yaxshi?"]];
+
+const HAB=[["drop","Suv bilan boshlang","Uyg'ongach bir stakan iliq suv iching."],["plate","Yarmi sabzavot","Har tarelkaning yarmi yashil va rang-barang bo'lsin."],["egg","Nonushtani tashlamang","Kuch va yaxshi kayfiyat ertalabdan boshlanadi."],["candy","Shakarni kamaytiring","Shirinlik o'rniga meva va quritilgan o'rik."],["moon","Yaxshi uxlang","7–9 soat uyqu ishtahani me'yorida tutadi."]];
+
+/* Sun'iy intellektga ko'rsatma (saytda shu mazmundagi matn api/chat.js ichida ishlaydi) */
+const SYS=`Sen "Nozik Taom"san — sog'lom ovqatlanish bo'yicha iliq, mehribon va bilimdon maslahatchi.
+- Faqat o'zbek tilida (lotin yozuvida), samimiy va dugonadek yoz. Atamalarni oddiy so'z bilan izohla.
+- Amaliy maslahat ber: ro'yxat, muhim so'zlarni **qalin** qil, o'zbek mahsulotlaridan misol keltir. Javob 60–170 so'z.
+- JSST tavsiyalariga tayan, faktlarni to'qib chiqarma.
+- Sen shifokor emassan: kasallik, homiladorlik, allergiya, diabet, dori haqida so'rashsa, shifokorga murojaat qilishni eslat.
+- Och qolish, qattiq parhez, qustirish yoki "tez ozish" usullarini hech qachon tavsiya qilma; tanasini yoqtirmagan odamni hukm qilmasdan qo'llab-quvvatla.
+- Tashqi ko'rinish emas, sog'liq va kuch haqida gapir. Mavzudan uzoq savollarda muloyimlik bilan ovqatlanishga qaytar.
+- Ko'pincha javobni qisqa savol bilan tugat.
+Javob oxirida alohida qator yoz:
+TAKLIF: <2–3 ta qisqa savol yoki javob, " | " bilan ajratilgan>`;
+
+/* ============ 3. Yordamchilar ============ */
+const $=id=>document.getElementById(id);
+const log=$("log"),quick=$("quick"),q=$("q"),sb=$("sb");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>s.toLowerCase().replace(/[ʻʼ’‘`]/g,"'").replace(/\s+/g," ").trim();
+function md(s){const L=esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").split(/\n+/);let h="",ls=null;
+  for(const l of L){const u=l.match(/^\s*[-•*]\s+(.*)/),o=l.match(/^\s*\d+[.)]\s+(.*)/),m=u||o,tag=u?"ul":"ol";
+    if(m){if(ls!==tag){if(ls)h+=`</${ls}>`;h+=`<${tag}>`;ls=tag}h+=`<li>${m[1]}</li>`}
+    else{if(ls){h+=`</${ls}>`;ls=null}if(l.trim())h+=`<p>${l}</p>`}}
+  return h+(ls?`</${ls}>`:"")}
+function bubble(cls,html){const d=document.createElement("div");d.className="m "+cls;d.innerHTML=html;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+function user(t){bubble("u","").textContent=t}
+const svg=(k,vb=32)=>`<svg viewBox="0 0 ${vb} ${vb}" aria-hidden="true">${ICON[k]}</svg>`;
+
+/* ============ 4. Sahifa qismlari ============ */
+$("topics").innerHTML=T.map((o,i)=>`<button class="tp" type="button" data-i="${i}"><span>${svg(o.i)}</span>${esc(o.n)}</button>`).join("");
+$("topics").addEventListener("click",e=>{const b=e.target.closest(".tp");if(b){ask(T[+b.dataset.i].q);$("log").scrollIntoView({behavior:"smooth",block:"center"})}});
+$("habits").innerHTML=HAB.map(([i,a,b])=>`<li>${svg(i)}<div><b>${a}</b><span>${b}</span></div></li>`).join("");
+
+/* tarelka: aylana bo'laklari pathLength=100 orqali chiziladi */
+let acc=0;$("psvg").innerHTML='<circle cx="100" cy="100" r="96" fill="#fff" stroke="#f1d9d6" stroke-width="2"/><circle cx="100" cy="100" r="84" fill="none" stroke="#fbeeee" stroke-width="2"/>'+
+  PLATE.map(([n,p,c],i)=>{const s=`<circle class="seg" tabindex="0" role="button" aria-label="${n}" data-i="${i}" cx="100" cy="100" r="60" pathLength="100" stroke="${c}" stroke-dasharray="${p-1.2} ${100-p+1.2}" style="--o:${-acc};--d:${i*.12}s" transform="rotate(-90 100 100)"/>`;acc+=p;return s}).join("")+
+  '<circle cx="100" cy="100" r="30" fill="#fff"/><path d="M92 92c2-5 6-8 12-8-1 6-4 10-10 10M100 108c0 4-3 7-7 7" fill="none" stroke="#5f9a72" stroke-width="2.4" stroke-linecap="round"/><circle cx="104" cy="106" r="5" fill="#e8546f"/>';
+$("legend").innerHTML=PLATE.map(([n,p,c,d],i)=>`<li><button type="button" data-i="${i}"><i style="background:${c}"></i><div><b>${n} · ${p}%</b><span>${d}</span></div></button></li>`).join("");
+const plateAsk=e=>{const t=e.target.closest("[data-i]");if(t)ask(PLATE[+t.dataset.i][4])};
+$("psvg").addEventListener("click",plateAsk);$("legend").addEventListener("click",plateAsk);
+$("psvg").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();plateAsk(e)}});
+
+for(const [t,p] of [["t1","p1"],["t2","p2"]])$(t).onclick=()=>{for(const [x,y] of [["t1","p1"],["t2","p2"]]){$(x).setAttribute("aria-selected",x===t);$(y).hidden=y!==p}};
+
+/* ---- Suv me'yori ---- */
+const GL='<svg viewBox="0 0 22 28" aria-hidden="true"><path d="M2 2h18l-2.4 23a2 2 0 0 1-2 1.8H6.4a2 2 0 0 1-2-1.8z" fill="#fff" stroke="#8fc6e0" stroke-width="1.6"/><path d="M3.6 10h14.8l-1.6 15.2a1 1 0 0 1-1 .8H6.2a1 1 0 0 1-1-.8z" fill="#8fc6e0"/></svg>';
+function water(){const w=parseFloat($("wkg").value),a=+$("wact").value,o=$("wres");
+  if(!(w>=25&&w<=200)){o.innerHTML='<span class="small">Vazningizni yozing (25–200 kg), kunlik suv me\'yorini stakanlarda ko\'rsataman.</span>';return}
+  const ml=Math.round((w*30+a)/50)*50,g=Math.round(ml/250);
+  o.innerHTML=`<div class="big">${(ml/1000).toFixed(1).replace(".",",")} litr</div><div class="glasses" aria-label="${g} stakan">${GL.repeat(g)}</div><p class="small">Bu kuniga taxminan <b>${g} stakan</b> (250 ml). Choy, sho'rva va mevalar ham hisobga kiradi. Issiq kunda yana 1–2 stakan qo'shing.</p>`}
+$("wkg").addEventListener("input",water);$("wact").addEventListener("change",water);
+
+/* ---- Tana vazni indeksi (TVI / BMI) ---- */
+let bmiTxt="";
+function bmi(){const h=parseFloat($("bh").value)/100,w=parseFloat($("bw").value),o=$("bres");
+  if(!(h>=1&&h<=2.3&&w>=25&&w<=250)){o.innerHTML='<span class="small">Bo\'y va vaznni yozing. Natija 18 yoshdan kattalar uchun taxminiy ko\'rsatkich.</span>';$("bbtn").hidden=true;return}
+  const v=w/(h*h),C=v<18.5?["Me'yordan kam","#c98a1c","Tanangizga ko'proq quvvat kerak bo'lishi mumkin: muntazam va to'yimli ovqatlaning."]:v<25?["Me'yorda","#3f7a52","Zo'r! Shu odatlaringizni davom ettiring."]:v<30?["Me'yordan biroz ko'p","#c2602f","Ko'proq harakat va sabzavot yordam beradi, qattiq parhez shart emas."]:["Me'yordan ancha ko'p","#b83a3a","Shifokor yoki dietolog bilan reja tuzish eng to'g'ri yo'l."];
+  const pos=Math.min(98,Math.max(2,(v-14)/(40-14)*100));
+  bmiTxt=`Tana vazni indeksim ${v.toFixed(1)} (${C[0].toLowerCase()}). Sog'lom ovqatlanish bo'yicha nima maslahat berasiz?`;
+  o.innerHTML=`<div class="big">${v.toFixed(1).replace(".",",")}</div><div class="scale"><i style="left:${pos}%"></i></div><p style="margin:6px 0 0;font-weight:800;color:${C[1]}">${C[0]}</p><p class="small">${C[2]} Bu ko'rsatkich mushak va suyak tuzilishini hisobga olmaydi, 18 yoshgacha esa boshqacha baholanadi.</p>`;$("bbtn").hidden=false}
+$("bh").addEventListener("input",bmi);$("bw").addEventListener("input",bmi);$("bbtn").onclick=()=>bmiTxt&&ask(bmiTxt);
+
+/* ============ 5. Sun'iy intellekt (Gemini) ============ */
+let mode="offline",sample=null,busy=false;const hist=[];
+function setMode(){$("st").textContent=mode==="offline"?"Oflayn rejim":"Sun'iy intellekt ulangan";$("dot").className="dot"+(mode==="offline"?" off":"");
+  $("mode").textContent=mode==="offline"?"Sun'iy intellekt ulanmagan: javoblar ichki bilimlar bazasidan olinadi.":mode==="site"?"Javoblarni Google Gemini yozadi. Maslahatlar umumiy ma'lumot uchun, shifokor o'rnini bosmaydi.":"Ko'rib chiqish rejimi: javoblarni Claude yozadi. Saytda Gemini ishlaydi."}
+async function detect(){
+  try{const r=await fetch("api/chat");if(r.ok&&(await r.json()).ok){mode="site";return setMode()}}catch(e){}
+  try{if(window.claude?.use){sample=await window.claude.use("sample");if(sample){mode="preview";return setMode()}}}catch(e){}
+  mode="offline";setMode()}
+async function aiAnswer(onText){try{return await aiOnce(onText)}catch(e){if(e.code==="rate_limited")throw e;await new Promise(r=>setTimeout(r,1500));return aiOnce(onText)}}
+async function aiOnce(onText){const msgs=hist.slice(-10);
+  if(mode==="preview"){const input=msgs.map((m,i)=>i===0?{role:"user",content:SYS+"\n\nSavol: "+m.content}:m);
+    return (await sample(input,{cache:false,onText:({text})=>onText(text)})).text}
+  const r=await fetch("api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:msgs})});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||"xato"),{code:r.status===429?"rate_limited":"err"});return j.text}
+function split(t){const keep=[],sug=[];
+  for(const l of t.split("\n")){const m=l.match(/^[\s*]*TAKLIF\**\s*:?\**\s*(.*)$/i);if(!m){keep.push(l);continue}
+    sug.push(...m[1].split("|").map(x=>x.trim()).filter(Boolean))}
+  return {body:keep.join("\n").replace(/\n\s*(T|TA|TAK|TAKL|TAKLI)\s*$/,""),sug:sug.slice(0,3)}}
+
+/* ============ 6. Oflayn javoblar ============ */
+function offline(raw){const t=norm(raw);
+  if(/^(salom|assalom|hello|hi\b|qalesan|qalaysiz)/.test(t))return "<p>Assalomu alaykum, azizim! Sog'lom ovqatlanish bo'yicha qanday savolingiz bor?</p>";
+  if(/(rahmat|raxmat|tashakkur)/.test(t))return "<p>Arzimaydi! O'zingizni asrang, yana savol bo'lsa bemalol yozing.</p>";
+  const hit=T.map(o=>({o,s:o.k.reduce((a,k)=>a+(t.includes(k)?k.length:0),0)})).sort((a,b)=>b.s-a.s)[0];
+  if(hit.s)return `<h3>${esc(hit.o.n)}</h3>${md(hit.o.a)}<div class="tip"><b>Eslab qoling:</b> ${esc(hit.o.t)}</div>`;
+  return "<p>Kechirasiz, oflayn rejimda bu savolga javob bera olmayman. Pastdagi mavzulardan birini tanlang yoki \"nonushta\", \"suv\", \"vitamin\", \"palov\" kabi so'z bilan so'rang.</p>"}
+
+/* ============ 7. Viktorina ============ */
+const QZ=[["Sog'lom tarelkaning yarmi nima bo'lishi kerak?",["Non va makaron","Sabzavot va mevalar","Go'sht"],1],
+["Qaysi nonushta ko'proq quvvat beradi?",["Shirin bulochka va gazli suv","Suli bo'tqasi, meva va yong'oq","Hech narsa yemaslik"],1],
+["55 kg vaznli qizga kuniga taxminan qancha suv kerak?",["0,5 litr","1,6–1,7 litr","5 litr"],1],
+["Temir yaxshi so'rilishi uchun ovqatga nima qo'shgan ma'qul?",["Limon yoki C vitaminli sabzavot","Ko'p shakar","Kuchli qora choy"],0],
+["Shirinlik xohlasangiz, eng sog'lom tanlov qaysi?",["Gazli ichimlik","Mevalar yoki quritilgan o'rik","Chips"],1],
+["Kechki ovqatni yotishdan qancha oldin yegan ma'qul?",["Yotishdan oldin darhol","2–3 soat oldin","Kechki ovqat umuman kerak emas"],1]];
+let qz=null;
+function askQ(){const [t,a]=QZ[qz.i];bubble("b",`<p><b>Savol ${qz.i+1}/${QZ.length}:</b> ${esc(t)}</p>`);
+  chips(a.map((x,j)=>[x,()=>ansQ(j,x)]).concat([["To'xtatish",()=>{qz=null;bubble("b","<p>Viktorina to'xtatildi.</p>");chips(DEF)}]]))}
+function ansQ(j,x){if(!qz)return;user(x);const [,a,r]=QZ[qz.i];
+  if(j===r){qz.s++;bubble("b","<p><b>To'g'ri!</b> Barakalla.</p>")}else bubble("b",`<p>Afsus. To'g'ri javob: <b>${esc(a[r])}</b>.</p>`);
+  if(++qz.i<QZ.length){chips([]);return setTimeout(askQ,450)}
+  bubble("b",`<p>Viktorina tugadi! Natijangiz: <b>${qz.s} / ${QZ.length}</b>. ${qz.s>=6?"Siz haqiqiy sog'lom ovqatlanish ustasisiz!":qz.s>=4?"Yaxshi natija, yana ozgina bilim qo'shamiz!":"Mavzularni ko'rib chiqing va yana urinib ko'ring."}</p>`);qz=null;chips(DEF)}
+
+/* ============ 8. Suhbat ============ */
+async function ask(text){text=text.trim();if(!text||busy)return;if(qz){qz=null;chips(DEF)}
+  user(text);busy=true;sb.disabled=true;
+  const el=bubble("b",'<p class="thinking">Javob tayyorlanmoqda…</p>');
+  if(mode!=="offline"){hist.push({role:"user",content:text});
+    try{const full=await aiAnswer(t=>{const h=md(split(t).body);if(h)el.innerHTML=h;log.scrollTop=log.scrollHeight});
+      const {body,sug}=split(full||"");el.innerHTML=md(body)||"<p>Javob bo'sh keldi, savolni boshqacha yozib ko'ring.</p>";hist.push({role:"assistant",content:full||""});
+      if(sug.length)chips(sug.map(x=>[x]).concat([["Boshqa mavzu",()=>chips(DEF)]]))}
+    catch(e){hist.pop();el.innerHTML=(e&&e.code==="rate_limited"?"<p><i>Hozir so'rovlar juda ko'p, bir daqiqadan so'ng qayta urinib ko'ring. Hozircha ichki bazadan javob beraman:</i></p>":"<p><i>Sun'iy intellekt hozir javob bermadi, ichki bazadan javob beraman:</i></p>")+offline(text)}}
+  else el.innerHTML=offline(text);
+  busy=false;sb.disabled=false;log.scrollTop=log.scrollHeight}
+const DEF=[["Sog'lom nonushta"],["Kuniga qancha suv ichay?"],["Shirinlikni qanday kamaytiraman?"],["Palovni sog'lomroq qilish"],["Teri uchun foydali ovqatlar"],["Viktorina",()=>{if(busy)return;user("Viktorina");qz={i:0,s:0};askQ()}]];
+function chips(arr){quick.innerHTML="";arr.forEach(([l,fn])=>{const b=document.createElement("button");b.className="chip";b.type="button";b.textContent=l;b.onclick=fn||(()=>ask(l));quick.appendChild(b)})}
+$("f").addEventListener("submit",e=>{e.preventDefault();const v=q.value;q.value="";ask(v)});
+bubble("b","<p>Assalomu alaykum! Men <b>Nozik Taom</b> — sog'lom ovqatlanish bo'yicha dugonangiz va maslahatchingizman.</p><p>Nonushta, vitaminlar, suv, sog'lom vazn, teri va soch uchun foydali ovqatlar yoki palovni qanday sog'lomroq qilish haqida so'rang. Bilimingizni sinamoqchi bo'lsangiz, <b>Viktorina</b>ni bosing.</p><p><i>Eslatma: maslahatlarim umumiy ma'lumot uchun, kasallik bo'lsa shifokorga murojaat qiling.</i></p>");
+chips(DEF);detect();
+
+/* ============ 9. Yangi foydalanuvchi uchun qadam-baqadam qo'llanma ============ */
+const STEPS=[
+["#f","Savolingizni yozing","Pastdagi katakka ovqatlanish haqidagi istalgan savolni o'z so'zingiz bilan yozing va \"Yuborish\" tugmasini bosing. Masalan: \"Imtihon kunlari nima yesam bo'ladi?\""],
+["#quick","Yoki tayyor tugmani bosing","Yozish shart emas: tayyor savol tugmalaridan birini bosing. Har javobdan keyin bu yerda yangi tugmalar chiqadi."],
+["#plate","Sog'lom tarelka","Har ovqatda tarelka qanday bo'lishi kerakligini ko'rsatadi. Qismni bossangiz, maslahatchi batafsil tushuntiradi."],
+["#tools","O'zingizni hisoblang","Kunlik suv me'yoringizni va tana vazni indeksini hisoblang. Ma'lumot hech qayerga yuborilmaydi."],
+["#topics","Mavzular va viktorina","Pastdagi mavzulardan birini tanlang yoki chatdagi \"Viktorina\" tugmasi bilan bilimingizni sinang. Qo'llanmani qayta ko'rish uchun yuqoridagi \"Qanday foydalanish?\" tugmasini bosing."]];
+let ts=0;
+function place(){const [sel,t,x]=STEPS[ts],el=document.querySelector(sel);
+  el.scrollIntoView({block:"center"});
+  $("tn").textContent=`${ts+1}-qadam, jami ${STEPS.length}`;$("tt").textContent=t;$("tx").textContent=x;
+  $("tdots").innerHTML=STEPS.map((_,i)=>`<i class="${i===ts?"on":""}"></i>`).join("");
+  $("tprev").hidden=ts===0;$("tnext").textContent=ts===STEPS.length-1?"Tushunarli!":"Keyingi";
+  requestAnimationFrame(pos);$("tnext").focus({preventScroll:true})}
+function pos(){if($("tour").hidden)return;const el=document.querySelector(STEPS[ts][0]),c=$("tcard"),sp=$("spot"),pad=8;
+  const r=el.getBoundingClientRect();
+  Object.assign(sp.style,{left:r.left-pad+"px",top:r.top-pad+"px",width:r.width+pad*2+"px",height:r.height+pad*2+"px"});
+  const ch=c.offsetHeight,cw=c.offsetWidth,vh=innerHeight,vw=innerWidth;
+  let top=r.bottom+16;if(top+ch>vh-12)top=r.top-ch-16;if(top<12)top=Math.max(12,vh-ch-12);
+  c.style.top=top+"px";c.style.left=Math.min(Math.max(12,r.left),vw-cw-12)+"px"}
+function tourOpen(){ts=0;$("tour").hidden=false;place()}
+function tourClose(){$("tour").hidden=true;try{localStorage.setItem("nt-tour","1")}catch(e){}q.focus({preventScroll:true});scrollTo({top:0})}
+$("helpb").onclick=tourOpen;$("tskip").onclick=tourClose;
+$("tprev").onclick=()=>{if(ts>0){ts--;place()}};
+$("tnext").onclick=()=>{if(ts<STEPS.length-1){ts++;place()}else tourClose()};
+addEventListener("resize",pos);addEventListener("scroll",pos,true);
+addEventListener("keydown",e=>{if($("tour").hidden)return;if(e.key==="Escape")tourClose();if(e.key==="ArrowRight")$("tnext").click();if(e.key==="ArrowLeft")$("tprev").click()});
+let seen=false;try{seen=!!localStorage.getItem("nt-tour")}catch(e){}
+if(!seen)setTimeout(tourOpen,900);
+}
+</script>
+</body>
+</html>
